@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colegio 25 de Mayo — Lista de Estudiantes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:        #1a5c3a;
+    --verde-med:    #2d7a52;
+    --verde-claro:  #eaf4ee;
+    --dorado:       #c8952a;
+    --dorado-claro: #f5d77a;
+    --crema:        #fdf8f0;
+    --blanco:       #ffffff;
+    --texto:        #1a1a1a;
+    --texto-sec:    #4a5568;
+    --borde:        #ddd5c4;
+    --sombra:       0 4px 24px rgba(26,92,58,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--crema);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  #pg-inicio  { display: block; }
+  #pg-detalle { display: none; }
+
+  /* ── HEADER INICIO ── */
+  .header-inicio {
+    background: var(--verde);
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inicio::before {
+    content:''; position:absolute; top:-80px; right:-80px;
+    width:350px; height:350px; border-radius:50%;
+    background:rgba(200,149,42,.13);
+  }
+  .header-inicio::after {
+    content:''; position:absolute; bottom:-50px; left:25%;
+    width:220px; height:220px; border-radius:50%;
+    background:rgba(200,149,42,.07);
+  }
+  .header-inner {
+    max-width:1100px; margin:0 auto;
+    padding:48px 32px 40px;
+    position:relative; z-index:1;
+    display:flex; align-items:center; gap:28px;
+  }
+  .escudo {
+    width:82px; height:82px; flex-shrink:0;
+    background:var(--dorado); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px;
+    box-shadow:0 0 0 5px rgba(200,149,42,.25);
+  }
+  .header-texto h1 {
+    font-family:'Playfair Display',serif;
+    color:#fff; font-size:clamp(22px,4vw,34px);
+    line-height:1.1; letter-spacing:-0.5px;
+  }
+  .header-texto p {
+    color:var(--dorado-claro); font-size:13px;
+    font-weight:500; margin-top:7px;
+    letter-spacing:2.5px; text-transform:uppercase;
+  }
+
+  /* ── BARRA STATS ── */
+  .barra-stats { background:var(--dorado); padding:10px 32px; }
+  .barra-stats-inner {
+    max-width:1100px; margin:0 auto;
+    display:flex; gap:28px; flex-wrap:wrap; align-items:center;
+  }
+  .stat-chip {
+    color:var(--verde); font-size:13px; font-weight:600;
+    display:flex; align-items:center; gap:7px;
+  }
+  .stat-chip span {
+    background:var(--verde); color:#fff;
+    padding:2px 11px; border-radius:20px; font-size:12px;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width:1100px; margin:0 auto;
+    padding:48px 32px 60px;
+  }
+  .sec-titulo {
+    font-family:'Playfair Display',serif;
+    font-size:26px; color:var(--verde); margin-bottom:6px;
+  }
+  .sec-sub { color:var(--texto-sec); font-size:14px; margin-bottom:32px; }
+
+  /* ── FILTROS ── */
+  .filtros { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+  .filtro-btn {
+    padding:8px 20px; border-radius:30px;
+    border:1.5px solid var(--borde); background:var(--blanco);
+    color:var(--texto-sec); font-family:'DM Sans',sans-serif;
+    font-size:13px; font-weight:500; cursor:pointer; transition:all .2s;
+  }
+  .filtro-btn:hover, .filtro-btn.activo {
+    background:var(--verde); color:#fff; border-color:var(--verde);
+  }
+
+  /* ── BUSCADOR CURSOS ── */
+  .search-wrap { display:flex; gap:12px; margin-bottom:28px; }
+  .search-wrap input {
+    flex:1; max-width:360px;
+    padding:10px 20px; border-radius:30px;
+    border:1.5px solid var(--borde); background:var(--blanco);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    color:var(--texto); outline:none; transition:border-color .2s;
+  }
+  .search-wrap input:focus { border-color:var(--verde); }
+
+  /* ── GRID CURSOS ── */
+  .cursos-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+  }
+  .curso-card {
+    background:var(--blanco); border-radius:16px;
+    border:1.5px solid var(--borde);
+    padding:24px 22px 20px;
+    cursor:pointer; position:relative; overflow:hidden;
+    transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .curso-card::before {
+    content:''; position:absolute;
+    top:0; left:0; right:0; height:4px;
+    background:var(--verde);
+    transform:scaleX(0); transform-origin:left; transition:transform .3s;
+  }
+  .curso-card:hover {
+    transform:translateY(-6px);
+    box-shadow:var(--sombra);
+    border-color:var(--verde);
+  }
+  .curso-card:hover::before { transform:scaleX(1); }
+  .curso-grado {
+    font-size:11px; font-weight:600;
+    letter-spacing:2px; text-transform:uppercase;
+    color:var(--dorado); margin-bottom:6px;
+  }
+  .curso-nombre {
+    font-family:'Playfair Display',serif;
+    font-size:30px; color:var(--verde);
+    margin-bottom:18px; line-height:1;
+  }
+  .badge-alumnos {
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--verde-claro); color:var(--verde);
+    padding:5px 14px; border-radius:20px;
+    font-size:13px; font-weight:600;
+  }
+  .btn-ver {
+    position:absolute; bottom:18px; right:18px;
+    width:34px; height:34px; background:var(--verde);
+    border-radius:50%; display:flex; align-items:center;
+    justify-content:center; color:#fff; font-size:17px;
+    opacity:0; transform:scale(.7); transition:all .2s;
+  }
+  .curso-card:hover .btn-ver { opacity:1; transform:scale(1); }
+
+  /* ── HEADER DETALLE ── */
+  .header-detalle {
+    background:var(--verde);
+    padding:28px 32px;
+    position:relative; overflow:hidden;
+  }
+  .header-detalle::before {
+    content:''; position:absolute;
+    top:-50px; right:-50px; width:220px; height:220px;
+    border-radius:50%; background:rgba(200,149,42,.13);
+  }
+  .header-detalle-inner {
+    max-width:1100px; margin:0 auto;
+    display:flex; align-items:center; gap:20px;
+    flex-wrap:wrap; position:relative; z-index:1;
+  }
+  .btn-volver {
+    background:rgba(255,255,255,.15);
+    border:1.5px solid rgba(255,255,255,.3);
+    color:#fff; padding:8px 20px; border-radius:30px;
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    font-weight:500; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .btn-volver:hover { background:rgba(255,255,255,.25); }
+  .det-nivel {
+    font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--dorado-claro); font-weight:600; margin-bottom:4px;
+  }
+  .det-nombre {
+    font-family:'Playfair Display',serif;
+    color:#fff; font-size:clamp(20px,3vw,28px);
+  }
+  .det-stats { margin-left:auto; display:flex; gap:16px; flex-wrap:wrap; }
+  .det-stat {
+    text-align:center;
+    background:rgba(255,255,255,.1);
+    border-radius:12px; padding:10px 24px;
+  }
+  .det-stat-num {
+    font-family:'Playfair Display',serif;
+    font-size:28px; color:var(--dorado-claro); font-weight:700;
+  }
+  .det-stat-lbl {
+    font-size:11px; color:rgba(255,255,255,.65);
+    text-transform:uppercase; letter-spacing:1px;
+  }
+
+  /* ── TABLA ── */
+  .tabla-wrap {
+    max-width:1100px; margin:0 auto;
+    padding:40px 32px 60px;
+  }
+  .barra-tabla {
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:24px; flex-wrap:wrap;
+  }
+  .input-busq {
+    flex:1; min-width:220px;
+    padding:10px 20px; border-radius:30px;
+    border:1.5px solid var(--borde); background:var(--blanco);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    color:var(--texto); outline:none; transition:border-color .2s;
+  }
+  .input-busq:focus { border-color:var(--verde); }
+  .contador { font-size:13px; color:var(--texto-sec); white-space:nowrap; }
+  .contador strong { color:var(--verde); }
+
+  .tabla {
+    width:100%; border-collapse:collapse;
+    background:var(--blanco); border-radius:16px;
+    overflow:hidden; border:1.5px solid var(--borde);
+    box-shadow:0 2px 18px rgba(26,92,58,.07);
+  }
+  .tabla thead { background:var(--verde); }
+  .tabla thead th {
+    padding:14px 20px; text-align:left;
+    font-size:11px; font-weight:600;
+    color:rgba(255,255,255,.8);
+    letter-spacing:1.5px; text-transform:uppercase;
+  }
+  .tabla tbody tr {
+    border-bottom:1px solid var(--borde); transition:background .15s;
+  }
+  .tabla tbody tr:last-child { border-bottom:none; }
+  .tabla tbody tr:hover { background:var(--verde-claro); }
+  .tabla tbody td { padding:13px 20px; font-size:14px; }
+  .num-td { color:var(--texto-sec); font-size:12px; font-weight:600; width:44px; }
+  .nombre-td { font-weight:500; letter-spacing:.3px; }
+
+  .sin-res {
+    text-align:center; padding:60px 20px;
+    color:var(--texto-sec); font-size:15px;
+  }
+  .sin-res .ico { font-size:48px; margin-bottom:12px; }
+
+  footer {
+    text-align:center; padding:22px;
+    font-size:12px; color:var(--texto-sec);
+    border-top:1px solid var(--borde);
+  }
+
+  @media(max-width:620px){
+    .header-inner { flex-direction:column; text-align:center; }
+    .main, .tabla-wrap { padding:28px 16px 40px; }
+    .det-stats { margin-left:0; }
+    .tabla thead th, .tabla tbody td { padding:10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ PÁGINA INICIO ══════════ -->
+<div id="pg-inicio">
+  <div class="header-inicio">
+    <div class="header-inner">
+      <div class="escudo">🏫</div>
+      <div class="header-texto">
+        <h1>Colegio 25 de Mayo</h1>
+        <p>Gestión Escolar · Lista de Estudiantes</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="barra-stats">
+    <div class="barra-stats-inner">
+      <div class="stat-chip">Cursos <span>14</span></div>
+      <div class="stat-chip">Estudiantes <span>306</span></div>
+      <div class="stat-chip">Nivel <span>Primaria</span></div>
+      <div class="stat-chip">Gestión <span>2025</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <h2 class="sec-titulo">Selecciona un curso</h2>
+    <p class="sec-sub">Haz clic en cualquier tarjeta para ver la lista completa de estudiantes</p>
+
+    <div class="filtros" id="filtros-div"></div>
+    <div class="search-wrap">
+      <input type="text" id="busq-curso" placeholder="🔍  Buscar curso..." oninput="filtrarCursos()">
+    </div>
+    <div class="cursos-grid" id="grid-cursos"></div>
+  </div>
+  <footer>Colegio 25 de Mayo &nbsp;·&nbsp; Sistema de Gestión Escolar</footer>
+</div>
+
+<!-- ══════════ PÁGINA DETALLE ══════════ -->
+<div id="pg-detalle">
+  <div class="header-detalle">
+    <div class="header-detalle-inner">
+      <button class="btn-volver" onclick="volver()">← Volver</button>
+      <div>
+        <div class="det-nivel" id="d-nivel"></div>
+        <div class="det-nombre" id="d-nombre"></div>
+      </div>
+      <div class="det-stats">
+        <div class="det-stat">
+          <div class="det-stat-num" id="d-total">0</div>
+          <div class="det-stat-lbl">Estudiantes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabla-wrap">
+    <div class="barra-tabla">
+      <input class="input-busq" type="text" id="busq-est"
+        placeholder="🔍  Buscar por nombre..." oninput="filtrarEst()">
+      <div class="contador" id="lbl-cont">Mostrando <strong>0</strong> estudiantes</div>
+    </div>
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre completo del estudiante</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="sin-res" id="sin-res" style="display:none">
+      <div class="ico">🔍</div>
+      <p>No se encontraron estudiantes con ese nombre.</p>
+    </div>
+  </div>
+  <footer>Colegio 25 de Mayo &nbsp;·&nbsp; Sistema de Gestión Escolar</footer>
+</div>
+
+<script>
+const CURSOS = [
+  { id:1,  nombre:"1° A", grado:"1er Grado",  estudiantes:["CACERES ARANCIBIA GAEL DULFREDO","CERON SANDOVAL JUAN DAVID","CUBA VARGAS ANA BELEN","FLORES BURGOS ALEX","FLORES NUÑEZ HEYDI ANABEL","LEON EGUEZ CAMILO","MARIN ESPINOZA KEIDY BELEN","MONTAÑO VELASQUEZ ALEX MATEO","OCHOA PAREDES WILLIAM","PADILLA CHURATA MARY PAZ","PADILLA CHURATA MARY LUZ","PAREDES VELA YAMIL","PAREDES YUCRA JHASMIN","REYNAGA ALVAREZ NATALIA NICOL","RODRIGUEZ SANCHEZ YOSELIN","ROJAS ALARCON LUCY MAR","SANDOVAL LEON WILLIAM","SEGARRA CACERES NEYDA LIZET","SEGOVIA VELA JOSE BRAYAN","SOLIZ GUIZADA ANTONY FABRICIO"] },
+  { id:2,  nombre:"1° B", grado:"1er Grado",  estudiantes:["AGUILAR LLAVE JUANA","ANDALUZ ARANCIBIA SOLANGE LAISA","CACERES MARIN DANIA","CACERES SEGARRA DEYSI ANAHI","CHOQUE CHILE DANIEL","FLORES GARCIA LEONEL","MARTINEZ RIVERA ROSSETE ANNE","MELENDRES PARAVICINI SAIR ARON","MELENDRES QUISPE JHON BRAYAN","MORALES VALLEJOS MARIANA DANITZA","PARACTA MAMANI DANA DALIS","RIVERA LOPEZ LIDIA MISHEL","SAAVEDRA PAREDES ANABEL","SEGARRA FLORES JHAMIL","SERRUDO DELGADILLO ADRIAN HENRRY","TELLES ARENAS MARCO JHOSEP","VARGAS AGUILAR ALEX MATIAS","VIRGO MASABI ABRIL","YAMPARA VARGAS YHOSELIN","ZELAYA MELENDRES FAVIANA"] },
+  { id:3,  nombre:"1° C", grado:"1er Grado",  estudiantes:["OCHOA VANIA","ALVIS ESPINOZA JOSE FAUSTINO","ARANCIBIA CABEZAS ROSMERI","ARRATIA ALARCON JUAN DAVID","BARRIGA FLORES SILVIA","LLAVETA PAREDES JUAN CARLOS","LLAVETA PAREDES ARMINDA","MERCADO FLORES MARIO","MERCADO VARGAS DIEGO","QUISPE ESTRADA JIMENA","RIVERA VELA LUCIANA MONSERRAT","RODRIGUEZ ARAMAYO MATIAS ADRIANO","ROJAS IBARRA ELIEZER","RONZA ALVAREZ LOURDES","SEGARRA SERRANO SERGIO LUIS","VARGAS PAREDES CARMEN LIZ","VELA VARGAS ALEXSANDER","YUCRA URQUIZU EFRAIN"] },
+  { id:4,  nombre:"2° A", grado:"2do Grado", estudiantes:["MOSCOSO ANDY EYNER","BARRIGA ESTRADA VICTOR","CABRERA FLORES JUAN CARLOS","CHAVEZ FLORES LUIS MIGUEL","ESTRADA GARCIA JUAN DAVID","GALARZA MENDEZ LEYDY","GUERRERO VARGAS SOLEDAD SOFIA","GUERRERO VARGAS OSCAR VLADIMIR","LEON VELASQUEZ JHAMILEY ADRIANA","MARTINEZ RIVERA BABBETE JARETH","MELENDRES MERCADO SANDRA","ORTIZ PACO NOELIA","PAREDES ALDANA DIEGO","RIVERA OCHOA DALIA","SARDAN SANDOVAL DANNA CELESTE","VELASQUEZ MEDINA SELENA","VELASQUEZ MEDINA WILSON NOLBERTO","VILLA BARJA EDSON DANIEL","YALE CAYO ROMINA SCARLETH"] },
+  { id:5,  nombre:"2° B", grado:"2do Grado", estudiantes:["ESPINOZA ANA YELI","ARAMAYO ARANCIBIA MARY LUCY","CACERES QUISPE SAIDA","CACERES URQUIZU JHON BEYCA","CERON GODOY JOSE","ESPINOZA CACERES JHOEL CARLOS","ESPINOZA URQUIZU ARELIS JAZMIN","FERNANDEZ HERRERA YOSELIN","MAMANI PACO ALEX","PAREDES CESPEDES JOSE SANTOS","PECHO SANTOS DAMARIS EUGENIA","RENGIPO SERRUDO JHOEL SEGUNDINO","RODAS CACERES JHONNY JOSUE","RONZA AZURDUY LUIS DAVID","ROSSO SALAZAR KEYDENT SAORI","SANDOVAL AGUILAR DANIEL","TELLEZ QUISPE NANCY ANJHELINE","VARGAS SANDOVAL THIAGO ALEXIS","ZARATE SEGARRA ERLINDA"] },
+  { id:6,  nombre:"2° C", grado:"2do Grado", estudiantes:["VARGAS ROBERTO","ARISPE CARBALLO JUAN PABLO","BARRIGA MERCADO DELIA","CARRASCO ZARATE MAYNER","CASTRO SANDOVAL ROLANDO","ESTRADA GARCIA LUIS MARIO","GARCIA LOAYZA RUBEN","GONZALES CABRERA NELIDA","PINTO LOAYZA ARMANDO","PINTO LOAYZA ARIEL","QUISPE FLORES ANGHELI JULIT","QUISPE MASABI LUIS MARIO","RONZA AZURDUY NELSY","STROEBEL CACERES GONZALO JHUNIOR","TANGO PARACTA ERLINDA","TARDIO VELA WILBER","VARGAS ZARATE NEYDA","YAMPA CARRASCO ELIZABETH","ZARATE PACO ERIKA"] },
+  { id:7,  nombre:"3° A", grado:"3er Grado",  estudiantes:["AGUILAR LLAVE MARIA DEL CARMEN","BARRIGA FLORES SONIA BELISA","CAVERO MOSCOSO ERVIN FABRICIO","CHOQUE CESPEDES DARLEN ANAHI","CLEMENTE DIAZ AYLEN ANIA","FLORES GARCIA LUIS FERNANDO","FLORES VILLCA MARISOL","GALARZA ESTRADA SANDRA","GALARZA MAMANI JHOSELIN","GARCIA PAREDES ELIZABETH","GUTIERREZ FLORES MATEO BENJAMIN","GUTIERREZ TINUCO DEYVID ARTURO","GUZMAN TELLEZ MARCO ANTONIO","JIMENEZ ARAMAYO HERNAN","LEON EGUEZ GILBERTO","LOPEZ NAVARRO MARIA MAGDALENA","MELENDRES MERCADO ANA","NAVA ROCHA MARCO ANTONIO","OCHOA MIRANDA SONIA","PADILLA LOPEZ ALEJANDRO","PAIVA RISUEÑO NEYMAR","PARACTA ESQUIVEL YHAMIL","QUISPE MALDONADO MARIBEL","RODAS SALAZAR EDWARD","ROQUE SANCHEZ NELIDA","TARDIO VELA SILVIA","TORRES CAYO MILDRED","VELA COANQUI IVAN","VELA CONDORI HERNAN","VELA FERNANDEZ CLIVER","YAMPARA PACO MAHILY","YUCRA MIRANDA MICHELLE","ZARATE RONSA JHAMIL","ZEGARRA FERRUFINO KAREN JHAZMIN"] },
+  { id:8,  nombre:"3° B", grado:"3er Grado",  estudiantes:["ALVARADO ALAN RENE","RONZA FERNANDA MAYTE","SALAZAR IVER ADAEL","VELA ALCIDES","ALCIBIA HIGUERAS ALEX","ARANCIBIA ARAMAYO JOSE","BORDA VARGAS ELISABETH","CARDENAS SANDOVAL MAYBER REINALDO","CASTILLO CONTRERAS KEVIN EDWIN","CAYO VEDIA LIDIA","FERNANDEZ HERRERA YESSICA","FLORES BURGOS VIVIAN YESSIKA","FLORES SANDOVAL ELIZABETH","GARCIA FLORES JUAN JOSE","LOPEZ GONZALES DAIRA CELESTE","MENDOZA SANCHEZ ALEJANDRO JULIAN","MERCADO ZORRILLA VICTORIA","MOSCOSO TERAN DANIEL","PICON VARGAS LISBET","QUISPE TARDIO ANGEL DANIEL","QUITO ZARATE MARY LUZ","RIVERA ALMENDRAS ARIEL","RIVERA CACERES ANA ROSA","RIVERA HUAMANI LIZET","RODRIGUEZ CHURATA NILO SANTOS","ROJAS ALARCON MARIELA","RUIZ MOSCOSO ANGELES SUMAYA","SACACA VELASQUEZ PAOLA FERNANDA","SALVA MALDONADO HERNAN","SERRANO GARCIA YESSICA","SOLIZ GUIZADA MARCO ANTONIO","URQUIZU RODRIGUEZ JAEL YASMIN","ZEGARRA VALDA ERLINDA"] },
+  { id:9,  nombre:"4° A", grado:"4to Grado", estudiantes:["ALMENDRAS ROCHA JESICA","ARAMAYO PACO ROSALIA","ARAMAYO VARGAS JHONALD EDILSON","CABRERA VARGAS YHOEL","CARO CABRERA MARIO","CERON ARAMAYO LEODAN","CERON OCHOA MARIA ISABEL","GARCIA LOAYZA ORLANDO","LEON FERRUFINO HELEN VANET","LEON VELASQUEZ JOSE MANUEL","MARTINEZ RIVERA ARTHUR DAVID","NAVARRO PANIAGUA JOSE LEANDRO","NUÑEZ ARANCIBIA JHOSELIN","ORTEGA BARRIGA JIMENA","ORTEGA GALARZA JOSE XAVIER","ROJAS FLORES EVELIN","SAAVEDRA ARANCIBIA ELMER","SANDOVAL AGUILAR NELY","STROEBEL CACERES SUSAN NICOL","TURRIZAGA CONDORI MARIANA","VARGAS MERCADO IVER"] },
+  { id:10, nombre:"4° B", grado:"4to Grado", estudiantes:["PORCEL SAMIRH FERNANDO","ALVIS ESPINOZA LOURDES","ARANCIBIA PAREDES JHOEL","BARRIGA ESTRADA ERLINDA","CASTRO SANDOVAL EDWIN","CEREZO LLANOS MARIANA","CERON PAREDES JUAN DAVID","CHAVEZ FLORES ALFREDO","ESPADA HERRERA ANA PAOLA","ESTRADA PAREDES DAVID","LOPEZ ARANCIBIA LUCIANA","MERCADO SANDOVAL DANIA","OCHOA PAREDES SANDRA","PADILLA RENGIPO DANIELA JHOSSETH","SEGARRA TERAN JARIS TIFANY","VELA COANQUI ELIZABETH","ZARATE SEGARRA JHAMIL","ZORRILLA SAAVEDRA ZACARIAS"] },
+  { id:11, nombre:"5° A", grado:"5to Grado", estudiantes:["BAYA JOSE ALVARO","BARRIGA MERCADO SEBERINO","CALDERON GALARZA ALEXANDER","CASERES VARGAS NEISI","DURAN ALARCON ADRIANA","FLORES SANDOVAL JUAN BENITO","GARCIA CRUZ CRISTIAN","GUTIERREZ FLORES YILIAN SARA","GUTIERREZ TINUCO MAURICIO JHOEL","MENDOZA VILLARROEL ANGELA BELEN","NINA SANDOVAL ADRIEL FACUNDO","NUÑEZ AVALOS ERLINDA","OCHOA BARRIGA GETRUDES","OROSCO CALDERON JOSE ANDRES","OROSCO SARDAN HELEN ARIANA","PADILLA RENGIPO SONIA","PARACTA MAMANI JHON ALEX","QUISPE FLORES YOSELIN","ROCHA FLORES NAYDA LISET","ROSADO MEDINA DAYRA CAROLINA","SAAVEDRA ARANCIBIA JAIME","SARDAN PARACTA JOSUE ADAIR","SEGARRA FLORES ALVARO","SEGARRA ROMERO JOSE MARIA","TINUCO ARICOMA DANER","VARGAS PAREDES RUBEN"] },
+  { id:12, nombre:"5° B", grado:"5to Grado", estudiantes:["NUÑEZ OLGA","AVENDAÑO RIVERA MILTON ABDON","CACERES ARANCIBIA LEONEL","CACERES FLORES LISBETH ROCIO","CERON ARAMAYO JOSE LUIS","CHOQUE CHILE YHOMAYRA","CONDORI MEZA CAMILA BRICEL","ESPINOZA TINUCO NELLY MAITE","FLORES PORCEL RUTH MARIANA","FLORES SANDOVAL DELINA","GARCIA MENDIETA NELY","HEREDIA PADILLA ELIZABETH","MARTINEZ MERIDA RODRIGO","MENDIETA APARICIO MIRTHA MAITE","MONTAÑO VELASQUEZ NELSON GAEL","MONTAÑO VELASQUEZ NELSON NOEL","PAREDES OROZCO DAMARIS","PAREDES TARDIO JHEISON DAVID","RENGIPO SERRUDO ANELY","RENTERIA ARANCIBIA BENITO","RIVERA HUAMANI DELIA","RODRIGUEZ ARAMAYO MABY LUCIANA","RODRIGUEZ CHURATA MARIBEL","SOLIZ GUIZADA JULIO CESAR","YALE CAYO ESTEFANY HELEN"] },
+  { id:13, nombre:"6° A", grado:"6to Grado", estudiantes:["ARAMAYO PACO MARIBEL","AVALOS RODAS KEVIN","CARBALLO CONDORI PEDRO","CHAVEZ FLORES SEBASTIAN","ESTRADA GONZALES LEONIDAS","JIMENEZ ARAMAYO CLAUDIO","MAMANI GOMEZ BRISA JULIETA","MARIN ESPINOZA LIZ ALINA","MARIN ZEGARRA NICOL","MARTINEZ FLORES ALEX SANDRO","MERCADO VARGAS LUIS MARIO","OCHOA PAREDES MARITZA","PADILLA OVANDO GELVIN","PAREDES MARIN LIZETH","RENGIPO SIFUENTES JUAN CARLOS","SALAZAR DURAN JHOJANN ANICETO","VARGAS AGUILAR LUIS ARMANDO","VELA CONDORI ALEX ROLY"] },
+  { id:14, nombre:"6° B", grado:"6to Grado", estudiantes:["FLORES GONZALES JHONNY","GONZALES ESTRADA MARIO","LAIRANA GONZALES LUCIA MARCIA","PADILLA CHURATA SERGIO","PINTO AVENDAÑO FABIANA","QUISPE CACERES ARIEL","RAMIREZ GODOY ROBERTO","RODAS CACERES NOELIA ELIZABETH","SAAVEDRA GARCIA SANTIAGO","SALAZAR QUISPE SAMUEL","SEGARRA ALVAREZ LAURA DENISSE","TERAN ALVAREZ FABIANA","VELA ZORRILLA LEYDI","VELA ZORRILLA DORIS","VILLARPANDO MELENDRES ANJHELINA EMILY","ZARATE RIVERA DELIA"] }
+];
+
+let cursoActivo = null;
+let filtroGrado = '';
+
+(function init() {
+  const grados = [...new Set(CURSOS.map(c => c.grado))];
+  const fdiv = document.getElementById('filtros-div');
+  fdiv.innerHTML = `<button class="filtro-btn activo" onclick="setFiltro('',this)">Todos</button>`;
+  grados.forEach(g => {
+    fdiv.innerHTML += `<button class="filtro-btn" onclick="setFiltro('${g}',this)">${g}</button>`;
+  });
+  renderGrid(CURSOS);
+})();
+
+function renderGrid(lista) {
+  const g = document.getElementById('grid-cursos');
+  if (!lista.length) {
+    g.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--texto-sec)">No se encontraron cursos.</div>`;
+    return;
+  }
+  g.innerHTML = lista.map(c => `
+    <div class="curso-card" onclick="abrirCurso(${c.id})">
+      <div class="curso-grado">${c.grado} · Primaria</div>
+      <div class="curso-nombre">${c.nombre}</div>
+      <div class="badge-alumnos">📋 ${c.estudiantes.length} estudiantes</div>
+      <div class="btn-ver">→</div>
+    </div>
+  `).join('');
+}
+
+function setFiltro(grado, btn) {
+  filtroGrado = grado;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+  filtrarCursos();
+}
+
+function filtrarCursos() {
+  const q = document.getElementById('busq-curso').value.toLowerCase();
+  renderGrid(CURSOS.filter(c =>
+    (!filtroGrado || c.grado === filtroGrado) &&
+    (!q || c.nombre.toLowerCase().includes(q) || c.grado.toLowerCase().includes(q))
+  ));
+}
+
+function abrirCurso(id) {
+  cursoActivo = CURSOS.find(c => c.id === id);
+  document.getElementById('d-nivel').textContent = cursoActivo.grado + ' · Educación Primaria';
+  document.getElementById('d-nombre').textContent = cursoActivo.nombre;
+  document.getElementById('d-total').textContent = cursoActivo.estudiantes.length;
+  document.getElementById('busq-est').value = '';
+  renderTabla(cursoActivo.estudiantes);
+  actualizarContador(cursoActivo.estudiantes.length);
+  document.getElementById('pg-inicio').style.display = 'none';
+  document.getElementById('pg-detalle').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function volver() {
+  document.getElementById('pg-detalle').style.display = 'none';
+  document.getElementById('pg-inicio').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function renderTabla(lista) {
+  const tbody = document.getElementById('tbody');
+  const sinRes = document.getElementById('sin-res');
+  if (!lista.length) {
+    tbody.innerHTML = '';
+    sinRes.style.display = 'block';
+    return;
+  }
+  sinRes.style.display = 'none';
+  tbody.innerHTML = lista.map((n, i) => `
+    <tr>
+      <td class="num-td">${String(i+1).padStart(2,'0')}</td>
+      <td class="nombre-td">${n}</td>
+    </tr>
+  `).join('');
+}
+
+function filtrarEst() {
+  const q = document.getElementById('busq-est').value.toLowerCase();
+  const filtrados = cursoActivo.estudiantes.filter(n => n.toLowerCase().includes(q));
+  renderTabla(filtrados);
+  actualizarContador(filtrados.length);
+}
+
+function actualizarContador(n) {
+  document.getElementById('lbl-cont').innerHTML =
+    `Mostrando <strong>${n}</strong> de <strong>${cursoActivo.estudiantes.length}</strong> estudiantes`;
+}
+</script>
+</body>
+</html>
